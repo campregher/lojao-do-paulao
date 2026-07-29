@@ -1,0 +1,243 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String
+  password      String?
+  role          String    @default("customer") // admin, customer
+  documentType  String    // cpf, cnpj
+  document      String    @unique // CPF or CNPJ
+  phone         String
+  status        String    @default("active") // active, inactive, blocked
+  emailVerified DateTime?
+  image         String?
+
+  // Relations
+  addresses     Address[]
+  paymentMethods PaymentMethod[]
+  orders        Order[]
+  emailChangeRequests EmailChangeRequest[]
+  quoteRequests QuoteRequest[]
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([email])
+  @@index([document])
+}
+
+model Address {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type          String    @default("shipping") // shipping, billing
+  cep           String
+  street        String
+  number        String
+  complement    String?
+  neighborhood  String
+  city          String
+  state         String    // UF
+  country       String    @default("BR")
+  isDefault     Boolean   @default(false)
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([userId, type])
+}
+
+model PaymentMethod {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type          String    // credit_card, debit_card, pix, boleto
+  lastDigits    String
+  holderName    String
+  expiryMonth   Int?
+  expiryYear    Int?
+  isDefault     Boolean   @default(false)
+  isActive      Boolean   @default(true)
+
+  // Mercado Pago integration
+  externalId    String?   // Token from Mercado Pago
+  brand         String?   // visa, mastercard, elo, etc
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Order {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  orderNumber   String    @unique
+  status        String    @default("pending") // pending, confirmed, shipped, delivered, cancelled
+  
+  items         OrderItem[]
+  total         Float
+  subtotal      Float
+  freight       Float     @default(0)
+  discount      Float     @default(0)
+
+  paymentMethod String    // credit_card, pix, boleto
+  paymentStatus String    @default("pending") // pending, approved, rejected, cancelled
+  mercadoPagoId String?
+
+  // PIX: guardados pra reexibir o QR code se o cliente sair da tela de pedido antes de pagar.
+  pixQrCode       String? @db.Text
+  pixQrCodeBase64 String? @db.Text
+  pixExpiresAt    DateTime?
+
+  // Boleto: link do PDF pra reexibir na tela de pedido.
+  boletoUrl       String?
+
+  shippingAddress String
+  shippingCep   String
+  trackingCode  String?
+
+  // Frete
+  freightCarrier     String? // correios, lalamove, ...
+  freightService     String? // ex: "PAC", "Moto"
+  freightVehicleType String? // moto, utilitario, fiorino, van, van_grande, caminhao (Lalamove)
+
+  quoteRequestId String?      @unique
+  quoteRequest   QuoteRequest? @relation(fields: [quoteRequestId], references: [id])
+
+  notes         String?
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([orderNumber])
+}
+
+model OrderItem {
+  id            String    @id @default(cuid())
+  orderId       String
+  order         Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  productId     String
+  productName   String
+  productSku    String
+  quantity      Int
+  unitPrice     Float
+  totalPrice    Float
+
+  @@index([orderId])
+}
+
+model Session {
+  id            String    @id @default(cuid())
+  sessionToken  String    @unique
+  userId        String
+  expires       DateTime
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model EmailChangeRequest {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  newEmail      String
+  token         String    @unique
+  expires       DateTime
+
+  createdAt     DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model QuoteRequest {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order         Order?
+
+  // Snapshot do carrinho no momento da solicitação: [{ productId, productName, quantity }]
+  items         Json
+
+  totalBoxes         Int
+  chargeableWeightKg Float
+  destinationCep      String
+  destinationSummary  String // "Rua X, 123 - Bairro - Cidade/UF"
+
+  status        String    @default("pending") // pending, quoted, sent, approved, rejected
+  adminFreightValue Float?
+  adminCarrierName  String?
+  adminNotes        String?
+
+  sentViaEmail    Boolean @default(false)
+  sentViaWhatsapp Boolean @default(false)
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model VehicleRule {
+  id          String   @id @default(cuid())
+  minQuantity Int
+  maxQuantity Int? // null = sem limite superior
+  vehicleType String // moto, utilitario, fiorino, van, van_grande, caminhao
+  label       String
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Carrier {
+  id            String   @id @default(cuid())
+  key           String   @unique // correios, lalamove, ...
+  name          String
+  isActive      Boolean  @default(true)
+  marginPercent Float    @default(0)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model IntegrationToken {
+  id           String   @id @default(cuid())
+  provider     String   @unique // melhor_envio, ...
+  accessToken  String
+  refreshToken String
+  expiresAt    DateTime
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model VerificationToken {
+  identifier    String
+  token         String    @unique
+  expires       DateTime
+
+  @@unique([identifier, token])
+}
