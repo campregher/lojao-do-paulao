@@ -1,15 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { products } from "@/lib/data";
 import { calculateWholesaleQuote } from "@/lib/pricing";
+import { generateReferenceNumber } from "@/lib/reference-number";
 import type { CheckoutFormValues, OrderFreightValues } from "@/lib/validations/checkout";
-
-function generateOrderNumber() {
-  const timestamp = Date.now().toString(36).toUpperCase();
-  const random = Math.floor(Math.random() * 1000)
-    .toString()
-    .padStart(3, "0");
-  return `CX52-${timestamp}-${random}`;
-}
 
 export function buildOrderItems(items: { productId: number; quantity: number }[]) {
   return items.map((item) => {
@@ -56,7 +49,7 @@ export async function createPendingOrder(params: {
   return prisma.order.create({
     data: {
       userId,
-      orderNumber: generateOrderNumber(),
+      orderNumber: generateReferenceNumber("PED"),
       status: "pending",
       subtotal,
       freight: freight.price,

@@ -6,6 +6,7 @@ import { calculateCartCubage } from "@/lib/freight/cubage";
 import { quoteRequestSchema } from "@/lib/validations/quote-request";
 import { sendAdminQuoteRequestNotification } from "@/lib/email";
 import { getBaseUrl } from "@/lib/utils";
+import { generateReferenceNumber } from "@/lib/reference-number";
 
 export async function POST(request: NextRequest) {
   try {
@@ -45,6 +46,7 @@ export async function POST(request: NextRequest) {
     const quoteRequest = await prisma.quoteRequest.create({
       data: {
         userId: session.user.id,
+        quoteNumber: generateReferenceNumber("ORC"),
         items: itemsSnapshot,
         totalBoxes: cubage.totalBoxes,
         chargeableWeightKg: cubage.chargeableWeightKg,
@@ -55,6 +57,7 @@ export async function POST(request: NextRequest) {
 
     try {
       await sendAdminQuoteRequestNotification({
+        quoteNumber: quoteRequest.quoteNumber,
         customerName: session.user.name ?? "",
         customerEmail: session.user.email ?? "",
         totalBoxes: cubage.totalBoxes,

@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { formatCurrency } from "@/lib/pricing";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
 const FROM_ADDRESS = process.env.EMAIL_FROM ?? "Loja do Paulão <onboarding@resend.dev>";
 
@@ -113,7 +114,47 @@ export function sendOrderConfirmationEmail(
   });
 }
 
+export function sendAdminOrderNotification(params: {
+  orderNumber: string;
+  customerName: string;
+  customerEmail: string;
+  total: number;
+  paymentMethod: string;
+  items: { productName: string; quantity: number }[];
+  adminUrl: string;
+}) {
+  const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL;
+
+  if (!adminEmail) {
+    console.warn("[email] ADMIN_NOTIFICATION_EMAIL não configurado — notificação de pedido não enviada.");
+    return Promise.resolve({ sent: false as const });
+  }
+
+  const itemsHtml = params.items
+    .map((item) => `<li style="font-size:13px; color:#3f3f46;">${item.productName} × ${item.quantity}</li>`)
+    .join("");
+
+  const paymentMethodLabel =
+    params.paymentMethod === "pix" ? "PIX" : params.paymentMethod === "boleto" ? "Boleto" : "Cartão de crédito";
+
+  return sendEmail({
+    to: adminEmail,
+    subject: `Novo pedido ${params.orderNumber} — ${formatCurrency(params.total)}`,
+    html: layout(
+      "Novo pedido recebido",
+      `<p style="font-size:14px; color:#3f3f46; line-height:1.6;">
+         Cliente: <strong>${params.customerName}</strong> (${params.customerEmail})<br/>
+         Pagamento: <strong>${paymentMethodLabel}</strong><br/>
+         Total: <strong>${formatCurrency(params.total)}</strong>
+       </p>
+       <ul style="padding-left:18px; margin:12px 0;">${itemsHtml}</ul>
+       ${button(params.adminUrl, "Ver pedido")}`,
+    ),
+  });
+}
+
 export function sendAdminQuoteRequestNotification(params: {
+  quoteNumber: string;
   customerName: string;
   customerEmail: string;
   totalBoxes: number;
@@ -129,10 +170,11 @@ export function sendAdminQuoteRequestNotification(params: {
 
   return sendEmail({
     to: adminEmail,
-    subject: `Nova solicitação de cotação — ${params.totalBoxes} caixas`,
+    subject: `Nova solicitação de cotação ${params.quoteNumber} — ${params.totalBoxes} caixas`,
     html: layout(
       "Nova solicitação de cotação de frete",
       `<p style="font-size:14px; color:#3f3f46; line-height:1.6;">
+         Cotação: <strong>${params.quoteNumber}</strong><br/>
          Cliente: <strong>${params.customerName}</strong> (${params.customerEmail})<br/>
          Quantidade: <strong>${params.totalBoxes} caixas</strong><br/>
          Destino: ${params.destinationSummary}
@@ -142,9 +184,40 @@ export function sendAdminQuoteRequestNotification(params: {
   });
 }
 
+export function sendAdminLeadNotification(params: {
+  name: string;
+  company?: string;
+  email: string;
+  phone: string;
+  message?: string;
+  productName?: string;
+}) {
+  // Diferente das outras notificações admin, cai pro e-mail comercial fixo se
+  // ADMIN_NOTIFICATION_EMAIL não estiver configurado — esse formulário é a porta
+  // de entrada principal da landing page de atacado, não pode ficar mudo.
+  const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL || CONTACT_EMAIL;
+
+  return sendEmail({
+    to: adminEmail,
+    subject: `Novo contato de atacado — ${params.name}${params.productName ? ` (${params.productName})` : ""}`,
+    html: layout(
+      "Novo pedido de orçamento",
+      `<p style="font-size:14px; color:#3f3f46; line-height:1.6;">
+         Nome: <strong>${params.name}</strong><br/>
+         ${params.company ? `Empresa: <strong>${params.company}</strong><br/>` : ""}
+         E-mail: ${params.email}<br/>
+         WhatsApp: ${params.phone}<br/>
+         ${params.productName ? `Produto de interesse: <strong>${params.productName}</strong><br/>` : ""}
+       </p>
+       ${params.message ? `<p style="font-size:13px; color:#71717a;">"${params.message}"</p>` : ""}`,
+    ),
+  });
+}
+
 export function sendQuoteProposalEmail(
   to: string,
   params: {
+    quoteNumber: string;
     totalBoxes: number;
     freightValue: number;
     carrierName: string;
@@ -154,10 +227,11 @@ export function sendQuoteProposalEmail(
 ) {
   return sendEmail({
     to,
-    subject: "Sua cotação de frete personalizada — Loja do Paulão",
+    subject: `Sua cotação ${params.quoteNumber} está pronta — Loja do Paulão`,
     html: layout(
       "Cotação personalizada pronta",
       `<p style="font-size:14px; color:#3f3f46; line-height:1.6;">
+         Cotação: <strong>${params.quoteNumber}</strong><br/>
          Preparamos uma cotação para o seu pedido de <strong>${params.totalBoxes} caixas</strong>.<br/>
          Transportadora: <strong>${params.carrierName}</strong><br/>
          Valor do frete: <strong>${formatCurrency(params.freightValue)}</strong>

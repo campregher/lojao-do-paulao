@@ -18,23 +18,23 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Loja do Paulão | Caixas Plásticas Hortifruti",
+    default: "Loja do Paulão | Caixas Plásticas Hortifruti para Atacado",
     template: "%s | Loja do Paulão",
   },
   description:
-    "Loja do Paulão oferece caixas plásticas hortifruti de alta resistência para consumidor final, empresas e atacado com entrega para todo o Brasil.",
-  keywords: ["caixa plastica", "hortifruti", "atacado", "mercado", "padaria", "açougue"],
+    "Caixas plásticas hortifruti de alta resistência para atacado, sob consulta. Fornecimento para mercados, distribuidoras, CEASA e restaurantes — fale por WhatsApp ou e-mail.",
+  keywords: ["caixa plastica atacado", "hortifruti", "atacado", "distribuidora", "ceasa", "mercado"],
   openGraph: {
-    title: "Loja do Paulão | Caixas Plásticas Hortifruti",
-    description: "Caixas plásticas resistentes para o comércio e o atacado.",
+    title: "Loja do Paulão | Caixas Plásticas Hortifruti para Atacado",
+    description: "Caixas plásticas resistentes para atacado, sob consulta — mercados, distribuidoras, CEASA e restaurantes.",
     type: "website",
     url: "https://lojadopaulao.com.br",
     locale: "pt_BR",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Loja do Paulão",
-    description: "Caixas plásticas hortifruti de alta resistência.",
+    title: "Loja do Paulão | Atacado sob consulta",
+    description: "Caixas plásticas hortifruti de alta resistência para atacado.",
   },
 };
 

@@ -172,6 +172,7 @@ model EmailChangeRequest {
 
 model QuoteRequest {
   id            String    @id @default(cuid())
+  quoteNumber   String    @unique // ex: ORC-LZ3K9F-042, pra referência com o cliente e controle interno
   userId        String
   user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   order         Order?
@@ -197,6 +198,24 @@ model QuoteRequest {
 
   @@index([userId])
   @@index([status])
+}
+
+model WholesaleLead {
+  id          String   @id @default(cuid())
+  name        String
+  company     String?
+  email       String
+  phone       String
+  message     String?
+  productName String? // preenchido quando o lead vem de uma página de produto específica
+
+  status String @default("new") // new, contacted, closed
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
 }
 
 model VehicleRule {

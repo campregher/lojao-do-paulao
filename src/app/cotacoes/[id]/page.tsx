@@ -39,7 +39,9 @@ export default async function QuoteRequestPage({ params }: { params: Promise<{ i
         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-amber-700">
           <Clock className="h-8 w-8" />
         </div>
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-700">Cotação personalizada</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-700">
+          Cotação {quoteRequest.quoteNumber}
+        </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">
           {STATUS_LABEL[quoteRequest.status] ?? quoteRequest.status}
         </h1>

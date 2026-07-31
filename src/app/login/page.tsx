@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { LoginFormContent } from "@/components/login-form";
 
 export const metadata = {
-  title: "Login | Loja do Paulão",
+  title: "Login",
   description: "Acesse sua conta, recupere sua senha ou cadastre-se na Loja do Paulão.",
 };
 

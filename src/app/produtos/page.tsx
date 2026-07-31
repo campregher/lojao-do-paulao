@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
-  title: "Produtos | Loja do Paulão",
+  title: "Produtos",
   description: "Conheça as caixas plásticas hortifruti Loja do Paulão para consumo, comércio e atacado.",
 };
 
@@ -44,7 +44,7 @@ export default async function ProductsPage({
           )}
         </div>
         <Button asChild>
-          <Link href="/atacado">Ver atacado <ArrowRight className="ml-2 h-4 w-4" /></Link>
+          <Link href="/#orcamento">Solicitar orçamento <ArrowRight className="ml-2 h-4 w-4" /></Link>
         </Button>
       </div>
 
@@ -63,21 +63,12 @@ export default async function ProductsPage({
               </div>
               <CardHeader>
                 <CardTitle>{product.name}</CardTitle>
-                <p className="mt-2 text-sm text-zinc-600">{product.description}</p>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-zinc-500">SKU {product.sku}</p>
-                    <p className="text-xl font-semibold text-zinc-900">R$ {product.promotionalPrice ?? product.price}</p>
-                  </div>
-                  <div className="rounded-full bg-green-50 px-3 py-1 text-sm font-medium text-green-700">
-                    {product.stock} em estoque
-                  </div>
-                </div>
+                <p className="text-sm text-zinc-500">SKU {product.sku} • Sob consulta</p>
                 <Button className="w-full">
                   <Package2 className="mr-2 h-4 w-4" />
-                  Ver produto
+                  Pedir orçamento
                 </Button>
               </CardContent>
             </Card>

@@ -12,11 +12,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const post = getPostBySlug(slug);
 
   if (!post) {
-    return { title: "Artigo não encontrado | Loja do Paulão" };
+    return { title: "Artigo não encontrado" };
   }
 
   return {
-    title: `${post.title} | Loja do Paulão`,
+    title: post.title,
     description: post.excerpt,
   };
 }

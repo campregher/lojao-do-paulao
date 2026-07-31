@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { BarChart3, FileText, LogOut, Truck, Wrench } from "lucide-react";
+import { BarChart3, FileText, LogOut, Truck, Users, Wrench } from "lucide-react";
 
 const navItems = [
   { href: "/admin", label: "Dashboard", icon: BarChart3 },
+  { href: "/admin/leads", label: "Leads", icon: Users },
   { href: "/admin/cotacoes", label: "Cotações", icon: FileText },
   { href: "/admin/transportadoras", label: "Transportadoras", icon: Truck },
   { href: "/admin/regras-frete", label: "Regras de Frete", icon: Wrench },

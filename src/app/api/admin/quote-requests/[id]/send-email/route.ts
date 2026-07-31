@@ -28,6 +28,7 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
   }
 
   const result = await sendQuoteProposalEmail(quoteRequest.user.email, {
+    quoteNumber: quoteRequest.quoteNumber,
     totalBoxes: quoteRequest.totalBoxes,
     freightValue: quoteRequest.adminFreightValue,
     carrierName: quoteRequest.adminCarrierName,

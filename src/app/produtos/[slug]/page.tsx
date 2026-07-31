@@ -1,8 +1,11 @@
-import { CheckCircle2, ShieldCheck, Truck } from "lucide-react";
+import { CheckCircle2, MessageCircle, ShieldCheck, Truck } from "lucide-react";
 import { notFound } from "next/navigation";
 import { BOX_SPEC, getEmbeddableVideoUrl, getProductVolumeLiters, getProductWeightKg, products } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ProductQuantitySelector } from "@/components/product-quantity-selector";
+import { Button } from "@/components/ui/button";
+import { WholesaleLeadForm } from "@/components/wholesale-lead-form";
+import { buildWhatsAppLink } from "@/lib/whatsapp";
+import { CONTACT_WHATSAPP } from "@/lib/contact";
 
 export function generateStaticParams() {
   return products.map((product) => ({ slug: product.slug }));
@@ -14,12 +17,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (!product) {
     return {
-      title: "Produto não encontrado | Loja do Paulão",
+      title: "Produto não encontrado",
     };
   }
 
   return {
-    title: `${product.seoTitle} | Loja do Paulão`,
+    title: product.seoTitle,
     description: product.seoDescription,
     keywords: product.keywords.join(", "),
   };
@@ -75,7 +78,18 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <p className="text-base leading-relaxed text-zinc-700">{product.description}</p>
           </div>
 
-          <ProductQuantitySelector product={product} />
+          <Button size="lg" className="w-full" asChild>
+            <a
+              href={buildWhatsAppLink(
+                CONTACT_WHATSAPP,
+                `Olá! Tenho interesse em ${product.name} para atacado.`,
+              )}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <MessageCircle className="mr-2 h-5 w-5" /> Falar no WhatsApp sobre este produto
+            </a>
+          </Button>
 
           <div className="grid gap-3 grid-cols-2">
             <Card>
@@ -109,15 +123,26 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </div>
 
           <div className="rounded-3xl border border-amber-200 bg-amber-50 p-4">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-800">Compre em Atacado</p>
-            <p className="mt-2 text-xs text-zinc-700">A partir de 10 unidades com descontos progressivos automáticos.</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-800">Venda em atacado</p>
+            <p className="mt-2 text-xs text-zinc-700">Preço e condições negociados direto com nosso time comercial.</p>
             <div className="mt-3 grid gap-2 text-xs text-amber-800">
               <div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4" /> Frete para todo o Brasil</div>
-              <div className="flex items-center gap-2"><Truck className="h-4 w-4" /> Cálculo automático</div>
-              <div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> Mercado Pago seguro</div>
+              <div className="flex items-center gap-2"><Truck className="h-4 w-4" /> Condições por volume</div>
+              <div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> Atendimento dedicado</div>
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="mt-12 mx-auto max-w-3xl">
+        <Card>
+          <CardHeader>
+            <CardTitle>Solicitar orçamento para {product.name}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <WholesaleLeadForm productName={product.name} />
+          </CardContent>
+        </Card>
       </div>
 
       <div className="mt-12 grid gap-6 lg:grid-cols-3">

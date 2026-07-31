@@ -4,7 +4,7 @@ import { getSession } from "@/lib/auth";
 import { createPaymentSchema } from "@/lib/validations/checkout";
 import { createPendingOrder } from "@/lib/orders";
 import { getPaymentClient, isMercadoPagoConfigured } from "@/lib/mercadopago";
-import { sendOrderConfirmationEmail } from "@/lib/email";
+import { sendOrderConfirmationEmail, sendAdminOrderNotification } from "@/lib/email";
 import { getBaseUrl } from "@/lib/utils";
 import { calculateCartCubage } from "@/lib/freight/cubage";
 import { isWholesaleQuantity } from "@/lib/freight/strategy";
@@ -112,6 +112,20 @@ export async function POST(request: NextRequest) {
           });
         } catch (emailError) {
           console.error("Order confirmation email error:", emailError);
+        }
+
+        try {
+          await sendAdminOrderNotification({
+            orderNumber: order.orderNumber,
+            customerName: customer.name,
+            customerEmail: customer.email,
+            total: order.total,
+            paymentMethod: order.paymentMethod,
+            items: order.items,
+            adminUrl: `${getBaseUrl()}/pedido/${order.orderNumber}`,
+          });
+        } catch (emailError) {
+          console.error("Admin order notification error:", emailError);
         }
       }
 

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "Checkout | Loja do Paulão",
+  title: "Checkout",
   description: "Finalize sua compra com pagamento seguro via Mercado Pago.",
 };
 

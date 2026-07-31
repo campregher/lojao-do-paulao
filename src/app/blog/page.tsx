@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
-  title: "Blog | Loja do Paulão",
+  title: "Blog",
   description: "Artigos SEO sobre organização de estoque, transporte e melhores práticas para caixas hortifruti.",
 };
 

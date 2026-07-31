@@ -2,7 +2,7 @@ import { Boxes, ShieldCheck, Truck, Sparkles } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
-  title: "Quem Somos | Loja do Paulão",
+  title: "Quem Somos",
   description: "Conheça a Loja do Paulão, uma marca brasileira dedicada a caixas plásticas hortifruti de alta resistência.",
 };
 

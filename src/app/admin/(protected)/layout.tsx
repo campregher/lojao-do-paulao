@@ -4,7 +4,7 @@ import { getSession } from "@/lib/auth";
 import { AdminNav } from "@/components/admin-nav";
 
 export const metadata: Metadata = {
-  title: "Admin | Loja do Paulão",
+  title: "Admin",
   description: "Painel administrativo para gestão de pedidos, produtos e clientes.",
   robots: { index: false, follow: false },
 };

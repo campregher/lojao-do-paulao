@@ -8,6 +8,7 @@ import { formatCurrency } from "@/lib/pricing";
 
 type QuoteRequest = {
   id: string;
+  quoteNumber: string;
   status: string;
   totalBoxes: number;
   destinationSummary: string;
@@ -78,6 +79,7 @@ export default function AdminQuoteRequestsPage() {
                       <p className="font-semibold text-zinc-900">
                         {quote.user.name} — {quote.totalBoxes} caixas
                       </p>
+                      <p className="text-xs font-medium text-zinc-400">{quote.quoteNumber}</p>
                       <p className="text-sm text-zinc-500">{quote.destinationSummary}</p>
                     </div>
                   </div>

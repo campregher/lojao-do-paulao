@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Carrinho | Loja do Paulão",
+  title: "Carrinho",
   description: "Finalize sua compra de caixas plásticas hortifruti com pagamento seguro.",
 };
 

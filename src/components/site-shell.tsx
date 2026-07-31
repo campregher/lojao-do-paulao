@@ -1,29 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingCart, Menu, Truck, ShieldCheck, X, User, LogOut, LayoutDashboard } from "lucide-react";
-import { useSession, signOut } from "next-auth/react";
+import { Menu, Truck, MessageCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ReactNode, useState } from "react";
-import { useCart } from "@/components/providers/cart-provider";
 import { SearchBar } from "@/components/search-bar";
+import { buildWhatsAppLink } from "@/lib/whatsapp";
+import { CONTACT_WHATSAPP, CONTACT_WHATSAPP_DISPLAY, CONTACT_EMAIL } from "@/lib/contact";
 
 const navItems = [
   { href: "/", label: "Início" },
   { href: "/produtos", label: "Produtos" },
-  { href: "/atacado", label: "Atacado" },
   { href: "/quem-somos", label: "Quem Somos" },
+  { href: "/blog", label: "Blog" },
   { href: "/contato", label: "Contato" },
 ];
 
+const whatsappLink = buildWhatsAppLink(CONTACT_WHATSAPP, "Olá! Tenho interesse em caixas plásticas para atacado.");
+
 export function SiteShell({ children }: { children: ReactNode }) {
-  const { itemCount } = useCart();
-  const { data: session } = useSession();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const isAdmin = session?.user?.role === "admin";
-  const accountHref = !session ? "/login" : isAdmin ? "/admin" : "/minha-conta";
-  const accountLabel = !session ? "Entrar" : isAdmin ? "Painel Admin" : "Minha Conta";
-  const AccountIcon = isAdmin ? LayoutDashboard : User;
 
   return (
     <div className="min-h-screen bg-white text-zinc-900">
@@ -44,32 +40,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
           <div className="flex items-center gap-2">
             <SearchBar className="hidden w-56 md:block lg:w-72" />
-            <Button variant="outline" size="sm" asChild className="hidden sm:inline-flex">
-              <Link href={accountHref}>
-                <AccountIcon className="mr-2 h-4 w-4" />
-                {accountLabel}
-              </Link>
-            </Button>
-            {session && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="hidden sm:inline-flex"
-                onClick={() => signOut({ callbackUrl: "/" })}
-                aria-label="Sair"
-              >
-                <LogOut className="h-4 w-4" />
-              </Button>
-            )}
-            <Button variant="outline" size="sm" asChild className="relative">
-              <Link href="/carrinho">
-                <ShoppingCart className="h-4 w-4 sm:mr-2" />
-                <span className="hidden sm:inline">Carrinho</span>
-                {itemCount > 0 && (
-                  <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-xs font-semibold text-zinc-900">
-                    {itemCount}
-                  </span>
-                )}
+            <Button size="sm" asChild className="hidden sm:inline-flex">
+              <Link href={whatsappLink} target="_blank">
+                <MessageCircle className="mr-2 h-4 w-4" />
+                WhatsApp
               </Link>
             </Button>
             <Button
@@ -99,24 +73,13 @@ export function SiteShell({ children }: { children: ReactNode }) {
                 </Link>
               ))}
               <Link
-                href={accountHref}
+                href={whatsappLink}
+                target="_blank"
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-xl px-3 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 hover:text-amber-700"
+                className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-amber-700 transition hover:bg-amber-50"
               >
-                {accountLabel}
+                <MessageCircle className="h-4 w-4" /> Falar no WhatsApp
               </Link>
-              {session && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    signOut({ callbackUrl: "/" });
-                  }}
-                  className="flex items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-red-600 transition hover:bg-red-50"
-                >
-                  <LogOut className="h-4 w-4" /> Sair
-                </button>
-              )}
             </div>
           </nav>
         )}
@@ -129,22 +92,23 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <div>
             <h3 className="mb-4 text-lg font-semibold text-brand">Loja do Paulão</h3>
             <p className="text-sm text-zinc-400">
-              Caixas plásticas hortifruti resistentes, ideais para consumo final, empresas e atacado.
+              Caixas plásticas hortifruti resistentes para atacado — mercados, distribuidoras, CEASA e restaurantes.
             </p>
           </div>
           <div>
             <h3 className="mb-4 text-lg font-semibold text-brand">Navegação</h3>
             <ul className="space-y-2 text-sm text-zinc-400">
               <li><Link href="/produtos" className="hover:text-white">Produtos</Link></li>
-              <li><Link href="/atacado" className="hover:text-white">Atacado</Link></li>
               <li><Link href="/blog" className="hover:text-white">Blog</Link></li>
+              <li><Link href="/contato" className="hover:text-white">Contato</Link></li>
             </ul>
           </div>
           <div>
             <h3 className="mb-4 text-lg font-semibold text-brand">Atendimento</h3>
             <ul className="space-y-2 text-sm text-zinc-400">
               <li className="flex items-center gap-2"><Truck className="h-4 w-4 text-brand" /> Entrega para todo o Brasil</li>
-              <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-brand" /> Pagamento seguro</li>
+              <li className="flex items-center gap-2"><MessageCircle className="h-4 w-4 text-brand" /> {CONTACT_WHATSAPP_DISPLAY}</li>
+              <li className="flex items-center gap-2 text-zinc-400">{CONTACT_EMAIL}</li>
             </ul>
           </div>
         </div>

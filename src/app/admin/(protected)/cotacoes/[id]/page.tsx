@@ -9,8 +9,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/pricing";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
 
+const STATUS_LABEL: Record<string, string> = {
+  pending: "Aguardando",
+  quoted: "Cotado",
+  sent: "Enviado",
+  approved: "Aprovado",
+  rejected: "Recusado",
+};
+
 type QuoteRequestDetail = {
   id: string;
+  quoteNumber: string;
   status: string;
   totalBoxes: number;
   chargeableWeightKg: number;
@@ -157,7 +166,7 @@ export default function AdminQuoteRequestDetailPage({ params }: { params: Promis
       </Link>
 
       <div className="mb-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-700">Cotação de frete</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-700">Cotação {quote.quoteNumber}</p>
         <h1 className="text-3xl font-semibold tracking-tight">{quote.user.name}</h1>
         <p className="text-sm text-zinc-600">
           {quote.user.email} • {quote.user.phone}
@@ -249,7 +258,8 @@ export default function AdminQuoteRequestDetailPage({ params }: { params: Promis
             </CardHeader>
             <CardContent className="space-y-3">
               <p className="text-sm text-zinc-600">
-                Status atual: <span className="font-semibold text-zinc-900">{quote.status}</span>
+                Status atual:{" "}
+                <span className="font-semibold text-zinc-900">{STATUS_LABEL[quote.status] ?? quote.status}</span>
               </p>
               <Button
                 variant="outline"
